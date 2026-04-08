@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Data Mahasiswa</title>
+
+    <link rel="stylesheet" href="jquery.dataTables.min.css">
+    <script src="jquery-3.7.0.min.js"></script>
+    <script src="jquery.dataTables.min.js"></script>
+
+    <script>
+        var dataMahasiswa = [];
+        var editIndex = -1;
+        var tabel;
+
+        function simpan() {
+            var nama = document.form_mhs.nama.value;
+            var nim = document.form_mhs.nim.value;
+            var jurusan = document.form_mhs.jurusan.value;
+
+            if (nama == "" || nim == "" || jurusan == "") {
+                alert("Semua data harus diisi!");
+                return;
+            }
+
+            if (editIndex == -1) {
+                dataMahasiswa.push({nama, nim, jurusan});
+            } else {
+                dataMahasiswa[editIndex] = {nama, nim, jurusan};
+                editIndex = -1;
+            }
+
+            tampilData();
+            document.form_mhs.reset();
+        }
+
+        function tampilData() {
+            tabel.clear();
+
+            for (var i = 0; i < dataMahasiswa.length; i++) {
+                tabel.row.add([
+                    i+1,
+                    dataMahasiswa[i].nama,
+                    dataMahasiswa[i].nim,
+                    dataMahasiswa[i].jurusan,
+                    '<button onclick="edit('+i+')">Edit</button> ' +
+                    '<button onclick="hapus('+i+')">Hapus</button>'
+                ]);
+            }
+
+            tabel.draw();
+        }
+
+        function edit(index) {
+            var data = dataMahasiswa[index];
+            document.form_mhs.nama.value = data.nama;
+            document.form_mhs.nim.value = data.nim;
+            document.form_mhs.jurusan.value = data.jurusan;
+            editIndex = index;
+        }
+
+        function hapus(index) {
+            if (confirm("Yakin ingin menghapus data ini?")) {
+                dataMahasiswa.splice(index, 1);
+                tampilData();
+            }
+        }
+
+        $(document).ready(function(){
+            tabel = $('#tabelku').DataTable();
+        });
+    </script>
+</head>
+
+<body>
+
+<h2>Form Input Data Mahasiswa</h2>
+
+<form name="form_mhs">
+<pre>
+Nama     : <input type="text" name="nama">
+NIM      : <input type="text" name="nim">
+Jurusan  : <input type="text" name="jurusan">
+</pre>
+
+<input type="button" value="Simpan" onclick="simpan()">
+<input type="reset" value="Ulang">
+</form>
+
+<hr>
+
+<h2>Data Mahasiswa</h2>
+
+<table border="1" id="tabelku">
+    <thead>
+        <tr>
+            <th>No</th>
+            <th>Nama</th>
+            <th>NIM</th>
+            <th>Jurusan</th>
+            <th>Aksi</th>
+        </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+
+</body>
+</html>
